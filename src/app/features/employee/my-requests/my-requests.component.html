@@ -1,0 +1,72 @@
+<div class="page-container" id="my-requests-page">
+  <div class="page-header">
+    <h1>My Travel Requests</h1>
+    <p>Track and manage all your travel requests.</p>
+  </div>
+
+  <div class="toast toast-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="toast toast-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-bar">
+    <button *ngFor="let f of filters"
+            class="filter-tab"
+            [class.active]="activeFilter === f.key"
+            (click)="applyFilter(f.key)">
+      {{ f.label }}
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="!isLoading && filteredRequests.length === 0" class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h3>No requests found</h3>
+    <p>No requests match the selected filter.</p>
+    <a routerLink="/request/new" class="btn btn-primary">Create New Request</a>
+  </div>
+
+  <div class="table-wrapper" *ngIf="!isLoading && filteredRequests.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Destination</th>
+          <th>Purpose</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Budget</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let req of filteredRequests">
+          <td class="id-col">{{ req.referenceNo || '#' + req.id }}</td>
+          <td>{{ req.destination }}</td>
+          <td class="purpose-col">{{ req.purpose }}</td>
+          <td>{{ req.travelFrom }}</td>
+          <td>{{ req.travelTo }}</td>
+          <td>₹{{ req.estimatedBudget | number:'1.0-0' }}</td>
+          <td><span class="badge" [ngClass]="getStatusClass(req.status)">{{ formatStatus(req.status) }}</span></td>
+          <td>
+            <button class="btn btn-accent btn-sm"
+                    *ngIf="req.status === 'draft'"
+                    (click)="submitRequest(req.id)">
+              Submit
+            </button>
+            <button class="btn btn-danger btn-sm"
+                    *ngIf="req.status === 'draft'"
+                    (click)="deleteDraft(req.id)"
+                    style="margin-left: 8px; background-color: #f44336; color: white;">
+              Delete
+            </button>
+            <span class="text-muted" *ngIf="req.status !== 'draft'">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

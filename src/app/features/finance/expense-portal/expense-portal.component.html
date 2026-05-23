@@ -1,0 +1,69 @@
+<div class="page-container" id="expense-portal-page">
+  <div class="page-header">
+    <h1>Expense Portal</h1>
+    <p>Submit and track expense claims for your approved trips.</p>
+  </div>
+
+  <div class="toast toast-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="toast toast-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" (click)="toggleForm()" id="add-expense-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      {{ showForm ? 'Cancel' : 'Add Expense' }}
+    </button>
+  </div>
+
+  <!-- Add Expense Form -->
+  <div class="card expense-form" *ngIf="showForm">
+    <div class="card-header">
+      <h2>Submit New Expense</h2>
+    </div>
+    <form (ngSubmit)="submitExpense()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="requestId">Travel Request ID *</label>
+          <input type="number" id="requestId" class="form-control"
+                 [(ngModel)]="expenseForm.travelRequestId" name="requestId"
+                 placeholder="Enter request ID" min="1" />
+        </div>
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select id="category" class="form-control" [(ngModel)]="expenseForm.category" name="category">
+            <option value="" disabled>Select category</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ cat | titlecase }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="amount">Amount (₹) *</label>
+          <input type="number" id="amount" class="form-control"
+                 [(ngModel)]="expenseForm.amount" name="amount"
+                 placeholder="0.00" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="expenseDate">Expense Date</label>
+          <input type="date" id="expenseDate" class="form-control"
+                 [(ngModel)]="expenseForm.expenseDate" name="expenseDate" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" (click)="toggleForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading" id="submit-expense-btn">
+          <span class="spinner" *ngIf="isLoading"></span>
+          Submit Expense
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoadingList && expenses.length === 0 && !showForm" class="empty-state">
+    <div class="empty-icon">💰</div>
+    <h3>No expenses recorded</h3>
+    <p>Submit expense claims for your approved travel requests.</p>
+  </div>
+</div>

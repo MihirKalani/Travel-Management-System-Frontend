@@ -1,0 +1,98 @@
+<div class="page-container" id="report-dashboard-page">
+  <div class="page-header">
+    <h1>Reports & Analytics</h1>
+    <p>Overview of travel costs, approvals, and department spending.</p>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="!isLoading">
+    <!-- Overview Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-value">{{ stats.totalRequests }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Budget</div>
+        <div class="stat-value">₹{{ stats.totalBudget | number:'1.0-0' }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average Budget</div>
+        <div class="stat-value">₹{{ stats.avgBudget | number:'1.0-0' }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Approved</div>
+        <div class="stat-value">{{ stats.approved }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">{{ stats.pending }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rejected</div>
+        <div class="stat-value">{{ stats.rejected }}</div>
+      </div>
+    </div>
+
+    <!-- Department Breakdown -->
+    <div class="report-section" *ngIf="departmentStats.length > 0">
+      <div class="card">
+        <div class="card-header">
+          <h2>Department Spending</h2>
+        </div>
+        <div class="dept-bars">
+          <div class="dept-row" *ngFor="let dept of departmentStats">
+            <div class="dept-info">
+              <span class="dept-name">{{ dept.name }}</span>
+              <span class="dept-count">{{ dept.count }} requests</span>
+            </div>
+            <div class="dept-bar-wrapper">
+              <div class="dept-bar"
+                   [style.width.%]="stats.totalBudget ? (dept.budget / stats.totalBudget) * 100 : 0">
+              </div>
+            </div>
+            <span class="dept-budget">₹{{ dept.budget | number:'1.0-0' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Requests Table -->
+    <div class="report-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>All Travel Requests</h2>
+        </div>
+        <div class="table-wrapper" style="border: none; border-radius: 0;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Employee</th>
+                <th>Destination</th>
+                <th>Purpose</th>
+                <th>Budget</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let req of allRequests">
+                <td>{{ req.referenceNo || '#' + req.id }}</td>
+                <td>{{ req.requester?.fullName }}</td>
+                <td>{{ req.destination }}</td>
+                <td>{{ req.purpose }}</td>
+                <td>₹{{ req.estimatedBudget | number:'1.0-0' }}</td>
+                <td><span class="badge" [ngClass]="getStatusClass(req.status)">{{ formatStatus(req.status) }}</span></td>
+                <td>{{ req.createdAt | date:'mediumDate' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

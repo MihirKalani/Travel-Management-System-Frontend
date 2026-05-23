@@ -1,0 +1,22 @@
+.toolbar {
+  margin-bottom: var(--space-lg);
+}
+
+.expense-form {
+  margin-bottom: var(--space-xl);
+  animation: fadeUp 0.3s ease-out;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.file-input {
+  padding: 8px 14px;
+  font-size: var(--font-size-sm);
+}
