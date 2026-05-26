@@ -1,69 +1,187 @@
 <div class="page-container" id="expense-portal-page">
   <div class="page-header">
     <h1>Expense Portal</h1>
-    <p>Submit and track expense claims for your approved trips.</p>
+    <p *ngIf="userRole !== 'finance'">Submit and track your travel expense claims.</p>
+    <p *ngIf="userRole === 'finance'">Review and process employee expense claims.</p>
   </div>
 
   <div class="toast toast-success" *ngIf="successMessage">{{ successMessage }}</div>
   <div class="toast toast-error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <div class="toolbar">
-    <button class="btn btn-primary" (click)="toggleForm()" id="add-expense-btn">
+  <!-- Employee / Manager View: Add Expense Button -->
+  <div class="toolbar" *ngIf="userRole !== 'finance'">
+    <button class="btn btn-primary" (click)="toggleForm()" [disabled]="eligibleRequests.length === 0" id="add-expense-btn">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
-      {{ showForm ? 'Cancel' : 'Add Expense' }}
+      {{ showForm ? 'Cancel' : 'Submit Claim' }}
     </button>
+    <span class="info-text" *ngIf="eligibleRequests.length === 0 && !isLoading && !showForm" style="margin-left: 1rem; color: var(--text-muted); font-size: 0.9rem;">
+      You don't have any completed travel requests to claim expenses for.
+    </span>
   </div>
 
   <!-- Add Expense Form -->
-  <div class="card expense-form" *ngIf="showForm">
+  <div class="card add-form" *ngIf="showForm">
     <div class="card-header">
-      <h2>Submit New Expense</h2>
+      <h2>New Expense Claim</h2>
     </div>
     <form (ngSubmit)="submitExpense()">
       <div class="form-row">
         <div class="form-group">
-          <label for="requestId">Travel Request ID *</label>
-          <input type="number" id="requestId" class="form-control"
-                 [(ngModel)]="expenseForm.travelRequestId" name="requestId"
-                 placeholder="Enter request ID" min="1" />
-        </div>
-        <div class="form-group">
-          <label for="category">Category *</label>
-          <select id="category" class="form-control" [(ngModel)]="expenseForm.category" name="category">
-            <option value="" disabled>Select category</option>
-            <option *ngFor="let cat of categories" [value]="cat">{{ cat | titlecase }}</option>
+          <label for="travelRequestId">Select Travel Request *</label>
+          <select id="travelRequestId" class="form-control" [(ngModel)]="expenseForm.travelRequestId" name="travelRequestId">
+            <option [ngValue]="0">Select Request</option>
+            <option *ngFor="let req of eligibleRequests" [ngValue]="req.id">
+              {{ req.referenceNo }} - {{ req.destination }} ({{ req.travelFrom }})
+            </option>
           </select>
         </div>
+        <div class="form-group">
+          <label for="totalClaimed">Total Amount Claimed (₹) *</label>
+          <input type="number" id="totalClaimed" class="form-control"
+                 [(ngModel)]="expenseForm.totalClaimed" name="totalClaimed" placeholder="0.00" min="1" />
+        </div>
       </div>
+      
       <div class="form-row">
-        <div class="form-group">
-          <label for="amount">Amount (₹) *</label>
-          <input type="number" id="amount" class="form-control"
-                 [(ngModel)]="expenseForm.amount" name="amount"
-                 placeholder="0.00" min="0" />
-        </div>
-        <div class="form-group">
-          <label for="expenseDate">Expense Date</label>
-          <input type="date" id="expenseDate" class="form-control"
-                 [(ngModel)]="expenseForm.expenseDate" name="expenseDate" />
+        <div class="form-group" style="max-width: 50%;">
+          <label>Bill PDF Upload *</label>
+          <div class="file-upload-container" style="border: 1px dashed var(--border); padding: 1rem; border-radius: var(--radius-md); background: var(--bg-secondary);">
+            <input type="file" id="billFile" (change)="onFileSelected($event)" accept=".pdf" style="display: none;" #fileInput />
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <button type="button" class="btn btn-outline btn-sm" (click)="fileInput.click()">
+                Choose File
+              </button>
+              <span *ngIf="fileName" style="font-size: 0.9rem; color: var(--text); display: flex; align-items: center; gap: 4px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                {{ fileName }}
+              </span>
+              <span *ngIf="!fileName" style="font-size: 0.9rem; color: var(--text-muted);">No file selected (PDF only, max 5MB)</span>
+            </div>
+          </div>
         </div>
       </div>
+      
       <div class="form-actions">
         <button type="button" class="btn btn-outline" (click)="toggleForm()">Cancel</button>
         <button type="submit" class="btn btn-primary" [disabled]="isLoading" id="submit-expense-btn">
           <span class="spinner" *ngIf="isLoading"></span>
-          Submit Expense
+          Submit Claim
         </button>
       </div>
     </form>
   </div>
 
-  <!-- Empty state -->
-  <div *ngIf="!isLoadingList && expenses.length === 0 && !showForm" class="empty-state">
-    <div class="empty-icon">💰</div>
-    <h3>No expenses recorded</h3>
-    <p>Submit expense claims for your approved travel requests.</p>
+  <div *ngIf="isLoading && !showForm" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Loading claims...</p>
   </div>
+
+  <!-- EMPLOYEE / MANAGER VIEW: My Claims Table -->
+  <ng-container *ngIf="userRole !== 'finance' && !isLoading && !showForm">
+    <div *ngIf="myClaims.length === 0" class="empty-state">
+      <div class="empty-icon">🧾</div>
+      <h3>No expense claims</h3>
+      <p>You haven't submitted any expense claims yet.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="myClaims.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Date Submitted</th>
+            <th>Travel Ref</th>
+            <th>Amount Claimed</th>
+            <th>Amount Approved</th>
+            <th>Bill PDF</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let claim of myClaims">
+            <td>{{ claim.submittedAt | date:'mediumDate' }}</td>
+            <td>{{ claim.travelRequest?.referenceNo }}</td>
+            <td>₹{{ claim.totalClaimed | number:'1.0-0' }}</td>
+            <td>{{ claim.totalApproved ? '₹' + (claim.totalApproved | number:'1.0-0') : '—' }}</td>
+            <td>
+              <button *ngIf="claim.billFileName" class="btn btn-ghost btn-sm" (click)="downloadBill(claim.id)" title="Download {{ claim.billFileName }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                View
+              </button>
+              <span *ngIf="!claim.billFileName" style="color: var(--text-muted);">No Bill</span>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="getReimbursementClass(claim.reimbursementStatus)">
+                {{ claim.reimbursementStatus | titlecase }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <!-- FINANCE VIEW: Pending Claims Table -->
+  <ng-container *ngIf="userRole === 'finance' && !isLoading">
+    <div *ngIf="pendingClaims.length === 0" class="empty-state">
+      <div class="empty-icon">✅</div>
+      <h3>All caught up!</h3>
+      <p>There are no pending expense claims to review.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="pendingClaims.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Date Submitted</th>
+            <th>Employee</th>
+            <th>Travel Ref</th>
+            <th>Amount Claimed</th>
+            <th>Bill PDF</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let claim of pendingClaims">
+            <td>{{ claim.submittedAt | date:'mediumDate' }}</td>
+            <td>
+              <div class="name-col">
+                <div class="emp-avatar">{{ (claim.submittedBy?.fullName || '?').charAt(0).toUpperCase() }}</div>
+                <div>
+                  {{ claim.submittedBy?.fullName }}
+                  <div style="font-size: 0.75rem; color: var(--text-muted);">{{ claim.submittedBy?.userCode }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ claim.travelRequest?.referenceNo }}</td>
+            <td style="font-weight: 600;">₹{{ claim.totalClaimed | number:'1.0-0' }}</td>
+            <td>
+              <button *ngIf="claim.billFileName" class="btn btn-ghost btn-sm" (click)="downloadBill(claim.id)" title="Download {{ claim.billFileName }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                View PDF
+              </button>
+            </td>
+            <td>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn-primary btn-sm" (click)="approveClaim(claim.id, claim.totalClaimed)" style="font-size:0.75rem;padding:4px 10px;">
+                  Approve
+                </button>
+                <button class="btn btn-outline btn-sm" (click)="rejectClaim(claim.id)" style="font-size:0.75rem;padding:4px 10px;">
+                  Reject
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
 </div>

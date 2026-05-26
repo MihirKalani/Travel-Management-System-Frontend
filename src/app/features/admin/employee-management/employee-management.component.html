@@ -4,39 +4,60 @@
     <p>Add, view, and manage users in the system.</p>
   </div>
 
+  <!-- Success and Error toasts -->
   <div class="toast toast-success" *ngIf="successMessage">{{ successMessage }}</div>
   <div class="toast toast-error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
+  <!-- Toolbar with Add User button -->
   <div class="toolbar">
     <button class="btn btn-primary" (click)="toggleForm()" id="add-employee-btn">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
       </svg>
       {{ showForm ? 'Cancel' : 'Add User' }}
     </button>
   </div>
 
-  <!-- Add User Form -->
+  <!-- ===== Add User Form ===== -->
   <div class="card add-form" *ngIf="showForm">
     <div class="card-header">
       <h2>Add New User</h2>
     </div>
     <form (ngSubmit)="addUser()">
+
+      <!-- Row 1: Full Name and User Code -->
       <div class="form-row">
         <div class="form-group">
           <label for="fullName">Full Name *</label>
-          <input type="text" id="fullName" class="form-control"
-                 [(ngModel)]="newUser.fullName" name="fullName" placeholder="Full name" />
+          <input type="text" id="fullName" class="form-control" [(ngModel)]="newUser.fullName" name="fullName"
+            placeholder="Full name" />
         </div>
         <div class="form-group">
-          <label for="empEmail">Email *</label>
-          <input type="email" id="empEmail" class="form-control"
-                 [(ngModel)]="newUser.email" name="email" placeholder="user@company.com" />
+          <label for="userCode">User Code *</label>
+          <input type="text" id="userCode" class="form-control" [(ngModel)]="newUser.userCode" name="userCode"
+            placeholder="e.g. EMP001, MGR002" />
         </div>
       </div>
+
+      <!-- Row 2: Email and Phone Number -->
       <div class="form-row">
         <div class="form-group">
-          <label for="role">Role *</label>
+          <label for="empEmail">Email *</label>
+          <input type="email" id="empEmail" class="form-control" [(ngModel)]="newUser.email" name="email"
+            placeholder="user@company.com" />
+        </div>
+        <div class="form-group">
+          <label for="phoneNumber">Phone Number</label>
+          <input type="tel" id="phoneNumber" class="form-control" [(ngModel)]="newUser.phoneNumber" name="phoneNumber"
+            placeholder="+91 98765 43210" />
+        </div>
+      </div>
+
+      <!-- Row 3: Role and Password -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="role">Access Role *</label>
           <select id="role" class="form-control" [(ngModel)]="selectedRole" name="role">
             <option value="">Select a Role</option>
             <option *ngFor="let r of roles" [value]="r">{{ r | titlecase }}</option>
@@ -44,10 +65,33 @@
         </div>
         <div class="form-group">
           <label for="password">Password *</label>
-          <input type="password" id="password" class="form-control"
-                 [(ngModel)]="newUser.passwordHash" name="passwordHash" placeholder="Set initial password" />
+          <input type="password" id="password" class="form-control" [(ngModel)]="newUser.passwordHash"
+            name="passwordHash" placeholder="Set initial password" />
         </div>
       </div>
+
+      <!-- Row 4: Department and Assign Manager (manager dropdown only shows when role = employee) -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="department">Department</label>
+          <select id="department" class="form-control" [(ngModel)]="selectedDepartmentId" name="department">
+            <option [ngValue]="null">Select Department</option>
+            <option *ngFor="let d of departments" [ngValue]="d.id">{{ d.name }}</option>
+          </select>
+        </div>
+
+        <!-- This dropdown is ONLY visible when role is "employee" -->
+        <div class="form-group" *ngIf="selectedRole === 'employee'">
+          <label for="managerId">Assign Manager *</label>
+
+          <select id="managerId" class="form-control" [(ngModel)]="selectedManagerId" name="managerId">
+            <option [ngValue]="null">Select Manager</option>
+            <option *ngFor="let m of managers" [ngValue]="m.id">{{ m.fullName }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Form action buttons -->
       <div class="form-actions">
         <button type="button" class="btn btn-outline" (click)="toggleForm()">Cancel</button>
         <button type="submit" class="btn btn-primary" id="submit-employee-btn">Save User</button>
@@ -55,79 +99,89 @@
     </form>
   </div>
 
-  <!-- Users Table -->
+  <!-- ===== Loading State ===== -->
   <div *ngIf="isLoading" class="loading-overlay">
     <div class="spinner"></div>
     <p>Loading users...</p>
   </div>
 
-  <div *ngIf="!isLoading && employees.length === 0 && !showForm" class="empty-state">
-    <div class="empty-icon">👥</div>
-    <h3>No users found</h3>
-    <p>Add users to get started.</p>
-  </div>
+  <!-- ===== USERS TABLE ===== -->
+  <ng-container *ngIf="!isLoading">
 
-  <div class="table-wrapper" *ngIf="!isLoading && employees.length > 0">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Department</th>
-          <th>Role</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <ng-container *ngFor="let emp of employees">
+    <div class="table-wrapper" *ngIf="users.length > 0" style="margin-bottom: 2rem;">
+      <h2 style="margin-bottom: 1rem;">All Users ({{ users.length }})</h2>
+      <table>
+        <thead>
           <tr>
-            <td>#{{ emp.id }}</td>
-            <td class="name-col">
-              <div class="emp-avatar">{{ (emp.fullName || '?').charAt(0).toUpperCase() }}</div>
-              {{ emp.fullName }}
-            </td>
-            <td>{{ emp.email }}</td>
-            <td>{{ emp.department?.name || '—' }}</td>
-            <td>
-              <span class="badge badge-approved">{{ emp.role | titlecase }}</span>
-            </td>
-            <td>
-              <span class="badge" [ngClass]="emp.isActive ? 'badge-approved' : 'badge-rejected'">
-                {{ emp.isActive ? 'Active' : 'Inactive' }}
-              </span>
-            </td>
-            <td>
-              <button class="btn btn-outline btn-sm" (click)="toggleEditRow(emp.id)"
-                      style="font-size:0.75rem;padding:4px 10px">
-                {{ editingId === emp.id ? 'Cancel' : 'Edit' }}
-              </button>
-            </td>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Department</th>
+            <th>Manager</th>
+            <th>Status</th>
+            <th>Actions</th>
           </tr>
-          <!-- Inline edit row -->
-          <tr *ngIf="editingId === emp.id" class="edit-row">
-            <td colspan="7">
-              <div class="inline-edit-form">
-                <div class="form-group">
-                  <label>Assign Role</label>
-                  <select class="form-control" [(ngModel)]="editRole" [name]="'editRole_' + emp.id">
-                    <option value="">Select Role</option>
-                    <option *ngFor="let r of roles" [value]="r">{{ r | titlecase }}</option>
-                  </select>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let user of users">
+            <tr>
+              <td>{{ user.userCode || '#' + user.id }}</td>
+              <td class="name-col">
+                <div class="emp-avatar">{{ (user.fullName || '?').charAt(0).toUpperCase() }}</div>
+                {{ user.fullName }}
+              </td>
+              <td><span class="badge" style="background:var(--bg-secondary);color:var(--text-secondary)">{{ user.role |
+                  titlecase }}</span></td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.phoneNumber || '—' }}</td>
+              <td>{{ user.department?.name || '—' }}</td>
+              <td>{{ user.manager?.fullName || '—' }}</td>
+              <td>
+                <span class="badge" [ngClass]="user.isActive ? 'badge-approved' : 'badge-rejected'">
+                  {{ user.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-outline btn-sm" (click)="toggleEditRow(user.id)"
+                  style="font-size:0.75rem;padding:4px 10px">
+                  {{ editingId === user.id ? 'Cancel' : 'Edit' }}
+                </button>
+              </td>
+            </tr>
+            <!-- Inline edit row -->
+            <tr *ngIf="editingId === user.id" class="edit-row">
+              <td colspan="9">
+                <div class="inline-edit-form">
+                  <div class="form-group">
+                    <label>Assign Role</label>
+                    <select class="form-control" [(ngModel)]="editRole" [name]="'editRole_' + user.id">
+                      <option value="">Select Role</option>
+                      <option *ngFor="let r of roles" [value]="r">{{ r | titlecase }}</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>New Password (leave blank to keep)</label>
+                    <input type="password" class="form-control" [(ngModel)]="editPassword" [name]="'editPwd_' + user.id"
+                      placeholder="New password..." />
+                  </div>
+                  <button class="btn btn-primary btn-sm" (click)="saveEdit(user.id)"
+                    style="font-size:0.75rem;padding:4px 14px">Save</button>
                 </div>
-                <div class="form-group">
-                  <label>New Password (leave blank to keep)</label>
-                  <input type="password" class="form-control" [(ngModel)]="editPassword"
-                         [name]="'editPwd_' + emp.id" placeholder="New password..." />
-                </div>
-                <button class="btn btn-primary btn-sm" (click)="saveEdit(emp.id)"
-                        style="font-size:0.75rem;padding:4px 14px">Save</button>
-              </div>
-            </td>
-          </tr>
-        </ng-container>
-      </tbody>
-    </table>
-  </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty state when no users exist -->
+    <div *ngIf="users.length === 0 && !showForm" class="empty-state">
+      <div class="empty-icon">👥</div>
+      <h3>No users found</h3>
+      <p>Add users to get started.</p>
+    </div>
+
+  </ng-container>
 </div>

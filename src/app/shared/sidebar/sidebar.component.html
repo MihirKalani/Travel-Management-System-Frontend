@@ -2,14 +2,12 @@
   <nav class="sidebar-nav">
     <ul class="nav-list">
       <li *ngFor="let item of navItems" class="nav-item">
-        <a [routerLink]="item.path"
-           routerLinkActive="active"
-           [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
-           class="nav-link"
-           [id]="'nav-' + item.label.toLowerCase().replace(' ', '-')">
-          <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path [attr.d]="item.icon"/>
+        <a [routerLink]="item.path" routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }" class="nav-link"
+          [id]="'nav-' + item.label.toLowerCase().replace(' ', '-')">
+          <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path [attr.d]="item.icon" />
           </svg>
           <span class="nav-label">{{ item.label }}</span>
         </a>
@@ -17,10 +15,4 @@
     </ul>
   </nav>
 
-  <div class="sidebar-footer">
-    <div class="env-badge">
-      <span class="env-dot"></span>
-      Development
-    </div>
-  </div>
 </aside>

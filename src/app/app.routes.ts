@@ -11,6 +11,7 @@ import { ExpensePortalComponent } from './features/finance/expense-portal/expens
 import { ReportDashboardComponent } from './features/finance/report-dashboard/report-dashboard.component';
 import { EmployeeManagementComponent } from './features/admin/employee-management/employee-management.component';
 import { PolicyManagementComponent } from './features/admin/policy-management/policy-management.component';
+import { ProfileComponent } from './features/profile/profile.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -65,6 +66,12 @@ export const routes: Routes = [
         component: PolicyManagementComponent,
         canActivate: [roleGuard],
         data: { roles: ['admin'] }
+      },
+      {
+        path: 'profile',
+        component: ProfileComponent,
+        canActivate: [roleGuard],
+        data: { roles: ['employee', 'manager', 'finance', 'admin'] }
       }
     ]
   },

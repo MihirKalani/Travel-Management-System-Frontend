@@ -615,7 +615,6 @@ table {
   font-size: var(--font-size-sm);
 }
 
-/* ── Error banner ── */
 .error-banner {
   display: flex;
   align-items: center;
@@ -629,3 +628,22 @@ table {
   font-weight: 500;
   margin-bottom: var(--space-lg);
 }
+
+.policy-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: #92400e;
+  margin-bottom: var(--space-md);
+
+  svg {
+    flex-shrink: 0;
+    color: #d97706;
+  }
+}
+

@@ -46,11 +46,15 @@ export class ReportDashboardComponent implements OnInit {
   private calculateStats(requests: TravelRequest[]): void {
     this.stats.totalRequests = requests.length;
     this.stats.totalBudget = requests.reduce((sum, r) => sum + (r.estimatedBudget || 0), 0);
-    this.stats.approved = requests.filter(r => r.status === TripStatus.Approved).length;
-    this.stats.pending = requests.filter(r =>
-      r.status === TripStatus.PendingManager || r.status === TripStatus.PendingFinance
+    this.stats.approved = requests.filter(r => 
+      r.status === TripStatus.ManagerApproved || r.status === TripStatus.FinanceApproved || r.status === TripStatus.Completed
     ).length;
-    this.stats.rejected = requests.filter(r => r.status === TripStatus.Rejected).length;
+    this.stats.pending = requests.filter(r =>
+      r.status === TripStatus.ManagerPending || r.status === TripStatus.FinancePending
+    ).length;
+    this.stats.rejected = requests.filter(r => 
+      r.status === TripStatus.ManagerDisapproved || r.status === TripStatus.FinanceDisapproved || r.status === TripStatus.Cancelled
+    ).length;
     this.stats.avgBudget = requests.length > 0 ? this.stats.totalBudget / requests.length : 0;
   }
 
@@ -74,19 +78,29 @@ export class ReportDashboardComponent implements OnInit {
 
   getStatusClass(status?: TripStatus): string {
     switch (status) {
-      case TripStatus.Draft:           return 'badge-draft';
-      case TripStatus.PendingManager:
-      case TripStatus.PendingFinance:  return 'badge-pending';
-      case TripStatus.Approved:        return 'badge-approved';
-      case TripStatus.Rejected:        return 'badge-rejected';
-      default:                         return 'badge-draft';
+      case TripStatus.Draft:               return 'badge-draft';
+      case TripStatus.ManagerPending:
+      case TripStatus.FinancePending:      return 'badge-pending';
+      case TripStatus.ManagerApproved:
+      case TripStatus.FinanceApproved:
+      case TripStatus.Completed:           return 'badge-approved';
+      case TripStatus.ManagerDisapproved:
+      case TripStatus.FinanceDisapproved:
+      case TripStatus.Cancelled:           return 'badge-rejected';
+      default:                             return 'badge-draft';
     }
   }
 
   formatStatus(status?: TripStatus): string {
     switch (status) {
-      case TripStatus.PendingManager: return 'Pending Manager';
-      case TripStatus.PendingFinance: return 'Pending Finance';
+      case TripStatus.ManagerPending:      return 'Pending Manager';
+      case TripStatus.ManagerApproved:     return 'Approved by Manager';
+      case TripStatus.FinancePending:      return 'Pending Finance';
+      case TripStatus.FinanceApproved:     return 'Fully Approved';
+      case TripStatus.ManagerDisapproved:  return 'Disapproved by Manager';
+      case TripStatus.FinanceDisapproved:  return 'Disapproved by Finance';
+      case TripStatus.Cancelled:           return 'Cancelled';
+      case TripStatus.Completed:           return 'Completed';
       default: return status || 'Draft';
     }
   }

@@ -98,8 +98,8 @@ export class ApprovalQueueComponent implements OnInit {
 
   formatStatus(status?: TripStatus): string {
     switch (status) {
-      case TripStatus.PendingManager: return 'Pending Manager';
-      case TripStatus.PendingFinance: return 'Pending Finance';
+      case TripStatus.ManagerPending: return 'Pending Manager';
+      case TripStatus.FinancePending: return 'Pending Finance';
       default: return status || '';
     }
   }

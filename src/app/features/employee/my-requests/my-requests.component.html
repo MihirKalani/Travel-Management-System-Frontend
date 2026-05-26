@@ -1,71 +1,108 @@
 <div class="page-container" id="my-requests-page">
   <div class="page-header">
     <h1>My Travel Requests</h1>
-    <p>Track and manage all your travel requests.</p>
+    <p>View and manage all your travel requests.</p>
   </div>
 
   <div class="toast toast-success" *ngIf="successMessage">{{ successMessage }}</div>
   <div class="toast toast-error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <!-- Filter Tabs -->
-  <div class="filter-bar">
-    <button *ngFor="let f of filters"
-            class="filter-tab"
-            [class.active]="activeFilter === f.key"
-            (click)="applyFilter(f.key)">
-      {{ f.label }}
-    </button>
+  <div class="toolbar" style="justify-content: space-between;">
+    <div class="filters">
+      <button *ngFor="let filter of filters"
+              class="btn btn-sm"
+              [class.btn-primary]="activeFilter === filter.key"
+              [class.btn-outline]="activeFilter !== filter.key"
+              (click)="applyFilter(filter.key)">
+        {{ filter.label }}
+      </button>
+    </div>
+    <a routerLink="/request/new" class="btn btn-primary" id="new-request-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New Request
+    </a>
   </div>
 
   <div *ngIf="isLoading" class="loading-overlay">
     <div class="spinner"></div>
+    <p>Loading requests...</p>
   </div>
 
   <div *ngIf="!isLoading && filteredRequests.length === 0" class="empty-state">
     <div class="empty-icon">📋</div>
     <h3>No requests found</h3>
-    <p>No requests match the selected filter.</p>
-    <a routerLink="/request/new" class="btn btn-primary">Create New Request</a>
+    <p>You don't have any travel requests matching this filter.</p>
   </div>
 
   <div class="table-wrapper" *ngIf="!isLoading && filteredRequests.length > 0">
     <table>
       <thead>
         <tr>
-          <th>ID</th>
+          <th>Reference No</th>
+          <th>Starting From</th>
           <th>Destination</th>
-          <th>Purpose</th>
-          <th>Start Date</th>
-          <th>End Date</th>
+          <th>Dates</th>
           <th>Budget</th>
           <th>Status</th>
           <th>Actions</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let req of filteredRequests">
-          <td class="id-col">{{ req.referenceNo || '#' + req.id }}</td>
-          <td>{{ req.destination }}</td>
-          <td class="purpose-col">{{ req.purpose }}</td>
-          <td>{{ req.travelFrom }}</td>
-          <td>{{ req.travelTo }}</td>
-          <td>₹{{ req.estimatedBudget | number:'1.0-0' }}</td>
-          <td><span class="badge" [ngClass]="getStatusClass(req.status)">{{ formatStatus(req.status) }}</span></td>
-          <td>
-            <button class="btn btn-accent btn-sm"
-                    *ngIf="req.status === 'draft'"
-                    (click)="submitRequest(req.id)">
-              Submit
-            </button>
-            <button class="btn btn-danger btn-sm"
-                    *ngIf="req.status === 'draft'"
-                    (click)="deleteDraft(req.id)"
-                    style="margin-left: 8px; background-color: #f44336; color: white;">
-              Delete
-            </button>
-            <span class="text-muted" *ngIf="req.status !== 'draft'">—</span>
-          </td>
-        </tr>
+        <ng-container *ngFor="let req of filteredRequests">
+          <tr>
+            <td style="font-weight: 500;">{{ req.referenceNo || '#' + req.id }}</td>
+            <td>{{ req.startingPlace || '—' }}</td>
+            <td>{{ req.destination }}</td>
+            <td>
+              <div style="font-size: 0.85rem;">{{ req.travelFrom | date:'MMM d' }} - {{ req.travelTo | date:'MMM d, yyyy' }}</div>
+            </td>
+            <td>₹{{ req.estimatedBudget | number:'1.0-0' }}</td>
+            <td>
+              <span class="badge" [ngClass]="getStatusClass(req.status)">
+                {{ formatStatus(req.status) }}
+              </span>
+            </td>
+            <td>
+              <!-- Actions for Draft status -->
+              <div *ngIf="req.status === TripStatus.Draft" style="display: flex; gap: 8px;">
+                <button class="btn btn-primary btn-sm" (click)="submitRequest(req.id)" style="font-size: 0.75rem; padding: 4px 10px;">
+                  Submit
+                </button>
+                <button class="btn btn-outline btn-sm" (click)="deleteDraft(req.id)" style="font-size: 0.75rem; padding: 4px 10px; color: var(--danger); border-color: var(--danger);">
+                  Delete
+                </button>
+              </div>
+              
+              <!-- Actions for Disapproved status -->
+              <div *ngIf="req.status === TripStatus.ManagerDisapproved || req.status === TripStatus.FinanceDisapproved">
+                <button class="btn btn-primary btn-sm" (click)="createNewFromDisapproved(req)" style="font-size: 0.75rem; padding: 4px 10px;">
+                  Create New Request
+                </button>
+              </div>
+              
+              <span *ngIf="req.status !== TripStatus.Draft && req.status !== TripStatus.ManagerDisapproved && req.status !== TripStatus.FinanceDisapproved" style="color: var(--text-muted); font-size: 0.85rem;">
+                No actions
+              </span>
+            </td>
+          </tr>
+          
+          <!-- Show disapproval reason if any -->
+          <tr *ngIf="(req.status === TripStatus.ManagerDisapproved || req.status === TripStatus.FinanceDisapproved) && req.overrideNote" style="background: rgba(239, 68, 68, 0.05);">
+            <td colspan="7" style="padding: 12px 16px; border-bottom: 1px solid var(--border);">
+              <div style="display: flex; gap: 8px; align-items: flex-start;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" style="margin-top: 2px;">
+                  <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <div>
+                  <strong style="color: var(--danger); font-size: 0.85rem;">Reason for Disapproval:</strong>
+                  <p style="margin: 4px 0 0 0; font-size: 0.9rem;">{{ req.overrideNote }}</p>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
       </tbody>
     </table>
   </div>

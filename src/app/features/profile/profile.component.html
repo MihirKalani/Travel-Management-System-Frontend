@@ -1,0 +1,110 @@
+<div class="page-container" id="profile-page">
+  <div class="page-header">
+    <h1>My Profile</h1>
+    <p>View your account details and change your password.</p>
+  </div>
+
+  <!-- Success and Error toasts -->
+  <div class="toast toast-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="toast toast-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Loading state -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Loading profile...</p>
+  </div>
+
+  <!-- Profile Card -->
+  <div class="card" *ngIf="!isLoading && profile" style="max-width: 700px;">
+    <div class="card-header">
+      <h2>Account Details</h2>
+    </div>
+
+    <!-- Profile details displayed as a simple info list -->
+    <div style="padding: 1.5rem;">
+
+      <div class="form-row" style="margin-bottom: 1rem;">
+        <div class="form-group">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.85rem;">Full Name</label>
+          <p style="margin: 4px 0 0 0; font-size: 1rem;">{{ profile.fullName }}</p>
+        </div>
+        <div class="form-group">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.85rem;">User Code</label>
+          <p style="margin: 4px 0 0 0; font-size: 1rem;">{{ profile.userCode || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom: 1rem;">
+        <div class="form-group">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.85rem;">Email</label>
+          <p style="margin: 4px 0 0 0; font-size: 1rem;">{{ profile.email }}</p>
+        </div>
+        <div class="form-group">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.85rem;">Phone Number</label>
+          <p style="margin: 4px 0 0 0; font-size: 1rem;">{{ profile.phoneNumber || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom: 1rem;">
+        <div class="form-group">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.85rem;">Access Role</label>
+          <p style="margin: 4px 0 0 0;">
+            <span class="badge badge-approved">{{ profile.role | titlecase }}</span>
+          </p>
+        </div>
+        <div class="form-group">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.85rem;">Department</label>
+          <p style="margin: 4px 0 0 0; font-size: 1rem;">{{ profile.department?.name || '—' }}</p>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom: 1.5rem;">
+        <div class="form-group">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.85rem;">Assigned Manager</label>
+          <p style="margin: 4px 0 0 0; font-size: 1rem;">{{ profile.manager?.fullName || 'N/A (You may be a manager yourself)' }}</p>
+        </div>
+        <div class="form-group">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.85rem;">Status</label>
+          <p style="margin: 4px 0 0 0;">
+            <span class="badge" [ngClass]="profile.isActive ? 'badge-approved' : 'badge-rejected'">
+              {{ profile.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Change Password Button -->
+      <button class="btn btn-outline" (click)="togglePasswordForm()" id="change-password-btn">
+        {{ showPasswordForm ? 'Cancel' : 'Change Password' }}
+      </button>
+
+      <!-- Password Change Form -->
+      <div *ngIf="showPasswordForm" style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+        <h3 style="margin-bottom: 1rem;">Change Password</h3>
+
+        <div class="form-group" style="margin-bottom: 1rem; max-width: 350px;">
+          <label for="oldPassword">Current Password *</label>
+          <input type="password" id="oldPassword" class="form-control"
+                 [(ngModel)]="oldPassword" name="oldPassword" placeholder="Enter current password" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem; max-width: 350px;">
+          <label for="newPassword">New Password *</label>
+          <input type="password" id="newPassword" class="form-control"
+                 [(ngModel)]="newPassword" name="newPassword" placeholder="Enter new password" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem; max-width: 350px;">
+          <label for="confirmPassword">Confirm New Password *</label>
+          <input type="password" id="confirmPassword" class="form-control"
+                 [(ngModel)]="confirmPassword" name="confirmPassword" placeholder="Confirm new password" />
+        </div>
+
+        <button class="btn btn-primary" (click)="changePassword()" id="save-password-btn">
+          Save Password
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
