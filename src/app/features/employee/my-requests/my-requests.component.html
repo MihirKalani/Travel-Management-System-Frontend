@@ -7,7 +7,7 @@
   <div class="toast toast-success" *ngIf="successMessage">{{ successMessage }}</div>
   <div class="toast toast-error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
-  <div class="toolbar" style="justify-content: space-between;">
+  <div class="toolbar" style="justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
     <div class="filters">
       <button *ngFor="let filter of filters"
               class="btn btn-sm"

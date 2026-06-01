@@ -10,6 +10,7 @@
   flex-direction: column;
   z-index: 90;
   overflow-y: auto;
+  transition: transform var(--transition-base);
 }
 
 .sidebar-nav {
@@ -58,4 +59,42 @@
 
 .nav-label {
   white-space: nowrap;
+}
+
+/* ── Mobile overlay backdrop ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: 89;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+
+  &.active {
+    opacity: 1;
+  }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    z-index: 95;
+    box-shadow: var(--shadow-xl);
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay {
+    display: block;
+    pointer-events: none;
+  }
+
+  .sidebar-overlay.active {
+    pointer-events: all;
+  }
 }

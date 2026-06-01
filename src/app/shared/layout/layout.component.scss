@@ -10,4 +10,13 @@
   padding: var(--space-xl);
   background: var(--color-bg);
   min-height: calc(100vh - var(--navbar-height));
+  transition: margin-left var(--transition-base);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0;
+    padding: var(--space-md);
+  }
 }

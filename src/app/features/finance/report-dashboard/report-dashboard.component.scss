@@ -52,3 +52,28 @@
   color: var(--color-text-primary);
   white-space: nowrap;
 }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .dept-row {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: var(--space-xs);
+  }
+
+  .dept-info {
+    grid-column: 1 / 2;
+    grid-row: 1;
+  }
+
+  .dept-budget {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .dept-bar-wrapper {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

@@ -1,10 +1,14 @@
-<aside class="sidebar" id="main-sidebar">
+<!-- Mobile overlay backdrop -->
+<div class="sidebar-overlay" [class.active]="isMobileOpen" (click)="closeOnMobile()"></div>
+
+<aside class="sidebar" id="main-sidebar" [class.mobile-open]="isMobileOpen">
   <nav class="sidebar-nav">
     <ul class="nav-list">
       <li *ngFor="let item of navItems" class="nav-item">
         <a [routerLink]="item.path" routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }" class="nav-link"
-          [id]="'nav-' + item.label.toLowerCase().replace(' ', '-')">
+          [id]="'nav-' + item.label.toLowerCase().replace(' ', '-')"
+          (click)="closeOnMobile()">
           <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path [attr.d]="item.icon" />

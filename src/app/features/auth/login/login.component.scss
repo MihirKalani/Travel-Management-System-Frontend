@@ -83,3 +83,16 @@
     letter-spacing: 0.3px;
   }
 }
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .login-page {
+    padding: var(--space-md);
+    align-items: flex-start;
+    padding-top: var(--space-3xl);
+  }
+
+  .login-card {
+    padding: var(--space-lg);
+  }
+}

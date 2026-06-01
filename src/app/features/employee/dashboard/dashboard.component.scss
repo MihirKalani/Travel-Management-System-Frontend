@@ -67,3 +67,20 @@
     border-radius: 0;
   }
 }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .actions-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .recent-section {
+    padding: var(--space-md);
+  }
+}
+
+@media (max-width: 480px) {
+  .actions-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { SidebarService } from '../../core/services/sidebar.service';
+import { Subscription } from 'rxjs';
 
 interface NavItem {
   label: string;
@@ -17,15 +19,32 @@ interface NavItem {
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss'
 })
-export class SidebarComponent implements OnInit {
+export class SidebarComponent implements OnInit, OnDestroy {
   navItems: NavItem[] = [];
+  isMobileOpen = false;
+  private sub!: Subscription;
 
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private sidebarService: SidebarService
+  ) {}
 
   ngOnInit(): void {
     this.authService.currentUser$.subscribe(() => {
       this.buildNavigation();
     });
+
+    this.sub = this.sidebarService.isOpen$.subscribe(val => {
+      this.isMobileOpen = val;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
+
+  closeOnMobile(): void {
+    this.sidebarService.close();
   }
 
   private buildNavigation(): void {
